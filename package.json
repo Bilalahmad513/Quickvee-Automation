@@ -17,7 +17,8 @@
     "test:tender-wise-payments": "node scripts/run-cypress.js run --headed --browser chrome --spec \"cypress/e2e/tender-wise-payments.cy.js\" --no-exit",
     "test:all": "npm run cypress:headed",
     "watch": "nodemon --watch cypress --watch cypress.config.js --ext js -x \"node scripts/run-cypress.js run --headed --browser chrome --spec \\\"cypress/e2e/all-tests.cy.js\\\"\"",
-    "test": "npm run cypress:run"
+    "test": "npm run cypress:run",
+    "test:import-data": "node scripts/run-cypress.js run --headed --browser chrome --spec \"cypress/e2e/import-data.cy.js\" --no-exit"
   },
   "keywords": [],
   "author": "",
