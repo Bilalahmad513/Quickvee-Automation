@@ -107,6 +107,24 @@ class SalesSummaryPage {
       return out;
     });
   }
+
+  // "Tax Collection Summary" as it is right now: { noData,
+  // totalTaxCollected, nonTaxableSales } - null for a figure that isn't on
+  // the page. Each card has its label in a <p> and the value in the next <p>.
+  taxTotals() {
+    return cy.get("body", { log: false }).then(($body) => {
+      const $section = $body.find(".qv-sales-summary-tax");
+      const valueOf = (label) => {
+        const p = $section.find("p").toArray().find((el) => el.textContent.trim() === label);
+        return p && p.nextElementSibling ? toNumber(p.nextElementSibling.textContent) : null;
+      };
+      return {
+        noData: !$section.length && /No Data Found/i.test($body.text()),
+        totalTaxCollected: valueOf("Total Tax Collected"),
+        nonTaxableSales: valueOf("Non-Taxable Sales"),
+      };
+    });
+  }
 }
 
 module.exports = new SalesSummaryPage();

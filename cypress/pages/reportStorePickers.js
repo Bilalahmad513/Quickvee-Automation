@@ -116,6 +116,63 @@ function selectAllInOutletDropDown() {
   return cy.contains("button", /^Search$/).click();
 }
 
+const openOutletMenu = () => cy.get(".qv-multi-select__menu:visible", { timeout: 15000 });
+
+function closeOutletDropDown() {
+  cy.get("body").type("{esc}");
+  return cy.get(".qv-multi-select__menu:visible").should("not.exist");
+}
+
+// The outlets of an open "Outlet" dropdown as [{ name, ticked }], without
+// "All" and the search box.
+function outletsIn($menu) {
+  return $menu
+    .find('li[role="menuitem"]')
+    .toArray()
+    .filter((li) => li.querySelector("input[type=checkbox]"))
+    .map((li) => ({ name: li.textContent.trim(), ticked: Boolean(li.querySelector(".Mui-checked")) }))
+    .filter(({ name }) => name !== "All");
+}
+
+// The outlet names listed in the "Outlet" dropdown.
+function outletNamesInDropDown() {
+  let names;
+  outletDropDownTrigger().click();
+  openOutletMenu().then(($menu) => {
+    names = outletsIn($menu).map(({ name }) => name);
+  });
+  closeOutletDropDown();
+  return cy.then(() => names);
+}
+
+// Leaves only the outlet called `name` ticked in the "Outlet" dropdown,
+// closes it and runs the report with "Search". Unticking the last outlet
+// puts the store the session is in back, so the wanted one is ticked first
+// and the others unticked after.
+function selectOnlyInOutletDropDown(name) {
+  const setTicked = (text, ticked) => {
+    const isTicked = ($menu) => outletsIn($menu).find((outlet) => outlet.name === text).ticked;
+    openOutletMenu().then(($menu) => {
+      if (isTicked($menu) !== ticked) {
+        cy.wrap($menu.find('li[role="menuitem"]').filter((i, li) => li.textContent.trim() === text)).click();
+      }
+    });
+    openOutletMenu().should(($menu) => expect(isTicked($menu), `"${text}" ticked`).to.equal(ticked));
+  };
+
+  outletDropDownTrigger().click();
+  openOutletMenu()
+    .should(($menu) => expect(outletsIn($menu).map((outlet) => outlet.name), "outlets listed").to.include(name))
+    .then(($menu) => {
+      setTicked(name, true);
+      outletsIn($menu)
+        .filter((outlet) => outlet.name !== name)
+        .forEach((outlet) => setTicked(outlet.name, false));
+    });
+  closeOutletDropDown();
+  return cy.contains("button", /^Search$/).click();
+}
+
 // The popover with a "Select All" / "Deselect All" header button, on the
 // Category Sold Report and the Location Report. Both open with every store
 // already selected, which shows the button as "Deselect All" - the selection
@@ -153,6 +210,8 @@ module.exports = {
   selectOnlyStoreInStoresFilter,
   outletDropDownTrigger,
   selectAllInOutletDropDown,
+  selectOnlyInOutletDropDown,
+  outletNamesInDropDown,
   selectAllInSelectAllPopover,
   selectCurrentStoreInSelectAllPopover,
 };

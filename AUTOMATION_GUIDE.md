@@ -34,6 +34,7 @@ cypress-automation/
     │   │   └── category-sold-export.cy.js → Category Sold Report ki Export CSV ke columns ka jod = page ka summary (download ya email)
     │   ├── only-for-rock-n-roll.cy.js → Sirf Rock N Roll: Item Sold = Category Sold = Sales Summary (113 stores). Kisi suite mein shamil nahi
     │   ├── tender-wise-payments.cy.js → Tender Wise Payments = Overall Sales Summary ka Payment Method Breakdown (live, Alcosta). Kisi suite mein shamil nahi
+    │   ├── tax-report.cy.js      → Taxes (New) = Overall Sales Summary: Total Tax Collected + Non-Taxable Sales (test server, Store B + saare outlets). Kisi suite mein shamil nahi
     │   ├── data-tests.cy.js      → Data banane wale tests (+ login/store-view) ek sath
     │   ├── report-tests.cy.js    → Sirf report checks ek sath (data nahi banate)
     │   └── all-tests.cy.js       → Dono
@@ -67,6 +68,7 @@ cypress-automation/
     │   ├── SalesByOrderTypePage.js     │ (+ dates chunna)
     │   ├── ItemSoldReportPage.js       ┘ (+ dates, Export CSV, Total row, search, Category/Brand/Tag)
     │   ├── TenderWisePaymentsPage.js   → Tender Wise Payments: presets, Summary cards, table + GRAND TOTAL
+    │   ├── TaxReportPage.js            → Taxes (New): presets, dates, Outlet dropdown, Total Tax Collected / Non-Taxable Sales
     │   ├── reportStorePickers.js       → Store pickers jo kai report pages par same hain
     │   ├── reportDateRangeButton.js    → Item Sold + Category Sold ka date range calendar (presets / start-end + Retrieve)
     │   └── datePicker.js               → Start/End Date calendars (report pages + Orders page)
@@ -1014,6 +1016,31 @@ Sales Summary par "Last 30 Days" ka preset nahi, is liye wahan woh dates calenda
 
 HTML report: `cypress/reports-output/tender-wise-payments-<date>_<time>.html` (+ `-mismatches.txt`).
 
+### `tax-report.cy.js` (alag test, kisi suite mein nahi)
+**Reporting > Taxes (New)** ko **Overall Sales Summary** se milata hai. Alag chalta hai: `npm run test:tax-report` (~4 minute, poore run mein aik login). Sirf data padhta hai, kuch create nahi karta.
+
+| Taxes (New) | Overall Sales Summary |
+|---|---|
+| Total Tax Collected | Total Tax Collected |
+| Non-Taxable Sales | Non-Taxable Sales |
+
+**5 date ranges** (Today, Yesterday, Last 7 Days, Last 30 Days, Last month), har ek par 1 test:
+1. **Saare outlets:** Taxes (New) par Outlet > All, Sales Summary par All Stores.
+2. **Har outlet alag:** dono pages par sirf woh outlet.
+3. **Jod:** saare outlets ka total = har outlet ka jod, dono pages par.
+
+Saath mein: dono pages par same outlets hain, aur har page wohi dikhata hai jo us ki API ne bheja.
+
+**Qaide:**
+- Default **test server**, store `storeb` (`BIL2215335CA`). Badalna ho to `taxSiteUrl`, `taxStore`, `taxMerchantId`.
+- Outlets ki list dropdown se aati hai, is liye naya outlet khud shamil ho jata hai. Account mein kam se kam 2 outlets chahiye.
+- Taxes (New) total 0 ho to "Total Tax Collected" ki row nahi dikhata, aur sale na ho to "No Data Found". Dono $0.00 maane jate hain.
+- Dono pages aik hi backend hisaab use karte hain. Match ka matlab hai ke dono pages same hain, yeh nahi ke tax khud sahi laga hai.
+
+**Jo mila (29 Dec 2026):** 5/5 pass, 115 checks, koi mismatch nahi.
+
+HTML report: `cypress/reports-output/tax-report-<date>_<time>.html` (+ `-mismatches.txt`).
+
 ### `all-tests.cy.js`
 ```js
 require("./data-tests.cy.js");     // login, store-view, add-product, add-category, edit-product, storefront-search, new-product-order
@@ -1433,6 +1460,7 @@ Ek dafa mein: Dashboard "Month" / "Locations" button "is being covered by anothe
 | `npm run test:reports` | **Sirf report checks** (`report-tests.cy.js`: report, category, order count). Kabhi data nahi banate |
 | `npm run test:rock-n-roll` | Sirf Rock N Roll ka Item Sold / Category Sold / Sales Summary mapping (`only-for-rock-n-roll.cy.js`, ~35 min). Kisi suite mein nahi |
 | `npm run test:tender-wise-payments` | Tender Wise Payments = Overall Sales Summary (`tender-wise-payments.cy.js`, live, Alcosta, ~11 min). Kisi suite mein nahi |
+| `npm run test:tax-report` | Taxes (New) = Overall Sales Summary (`tax-report.cy.js`, test server, Store B + Almas1, ~4 min). Kisi suite mein nahi |
 | `npm run test:all` (ya `npm run cypress:headed`) | **`all-tests.cy.js` (sab specs) ek hi window mein**, aakhir mein khula rehta hai |
 | `npm run cypress:run` | Headless (bina browser dikhaye) — `all-tests.cy.js` |
 | `npm run cypress:open` | Interactive mode, Chrome mein. Spec par click karke chalayein; passed test bhi step by step khulta hai |
