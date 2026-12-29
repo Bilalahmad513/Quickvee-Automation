@@ -141,7 +141,12 @@ module.exports = {
     }),
     allPages: {
       rows: "category_sale_data",
-      rowKey: (row) => JSON.stringify(row.category_ids),
+      // A row with no category ids (confirmed live, 2 Dec 2026: "Custom
+      // Category" comes back with category_ids [] and category_id null) is
+      // told apart by its name instead - by ids alone, two such rows looked
+      // like one row repeated.
+      rowKey: (row) =>
+        row.category_ids && row.category_ids.length ? JSON.stringify(row.category_ids) : `name:${row.category_name}`,
       hasMore: (body) => body.has_more === true,
       totalRows: (body) => body.total_categories,
     },
